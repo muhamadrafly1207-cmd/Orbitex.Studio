@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>orbitex. — Orbitex Studio | Build-in-Public Web Dev &amp; UI/UX</title>
+  <meta
+    name="description"
+    content="Orbitex Studio — catatan build-in-public perjalanan belajar web development dan UI/UX menuju digital studio pas semester 6."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            nebula: {
+              white: '#FFFFFF',
+              lavender: '#EDE9FE',
+              sky: '#E0F2FE',
+              navy: '#1E1B4B',
+              indigo: '#6366F1',
+              indigoDark: '#4F46E5',
+              muted: '#4C4978',
+            },
+          },
+          boxShadow: {
+            soft: '0 10px 30px -12px rgba(30, 27, 75, 0.08)',
+            lift: '0 20px 45px -16px rgba(99, 102, 241, 0.18)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: #1e1b4b;
+      background-image:
+        radial-gradient(640px circle at 12% 4%, rgba(237, 233, 254, 0.85), transparent 62%),
+        radial-gradient(680px circle at 92% 8%, rgba(224, 242, 254, 0.9), transparent 62%),
+        radial-gradient(720px circle at 50% 96%, rgba(237, 233, 254, 0.55), transparent 68%);
+      background-repeat: no-repeat;
+    }
+
+    .nebula-card-bg {
+      background:
+        radial-gradient(circle at 15% 18%, rgba(237, 233, 254, 0.95), transparent 58%),
+        radial-gradient(circle at 88% 82%, rgba(224, 242, 254, 0.95), transparent 58%),
+        #ffffff;
+    }
+
+    .browser-frame {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    .project-card:hover .browser-frame {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px -16px rgba(99, 102, 241, 0.2);
+    }
+
+    .project-card:hover .project-zoom-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .lightbox-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .lightbox-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-panel {
+      transform: scale(0.96) translateY(8px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lightbox-backdrop.is-open .lightbox-panel {
+      transform: scale(1) translateY(0);
+    }
+
+    @keyframes soft-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-soft-float {
+      animation: soft-float 6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans text-nebula-navy antialiased selection:bg-nebula-lavender selection:text-nebula-navy">
+
+  <!-- Navbar -->
+  <header
+    id="navbar"
+    class="sticky top-0 z-40 border-b border-transparent bg-white/70 backdrop-blur-md transition-all duration-200"
+  >
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <!-- Logo: orbitex. -->
+      <a href="#" class="group inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-nebula-indigo focus-visible:ring-offset-2 rounded-md" aria-label="Orbitex Studio Beranda">
+        <span class="relative inline-flex items-center text-[1.45rem] font-extrabold leading-none tracking-[-0.04em] text-nebula-navy">
+          <!-- Thin orbit ring wrapping the initial 'o' -->
+          <svg
+            class="pointer-events-none -mr-4 h-7 w-7 -translate-y-[0.5px] text-nebula-indigo transition-transform duration-300 group-hover:rotate-12"
+            viewBox="0 0 32 32"
+            fill="none"
+            aria-hidden="true"
+          >
+            <ellipse
+              cx="14"
+              cy="17"
+              rx="11.5"
+              ry="4.2"
+              transform="rotate(-24 14 17)"
+              stroke="currentColor"
+              stroke-width="1.6"
+            />
+            <circle cx="24.2" cy="12.2" r="1.5" fill="currentColor" />
+          </svg>
+          <span>orbitex<span class="text-nebula-indigo">.</span></span>
+        </span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden items-center gap-7 text-sm font-medium text-nebula-muted md:flex" aria-label="Navigasi utama">
+        <a href="#works" class="transition hover:text-nebula-navy">Works</a>
+        <a href="#portofolio" class="transition hover:text-nebula-navy">Portofolio</a>
+        <a href="#study-log" class="transition hover:text-nebula-navy">Study Log</a>
+        <a href="#roadmap" class="transition hover:text-nebula-navy">Roadmap</a>
+        <a href="#kontak" class="rounded-full border border-nebula-navy/15 bg-white/80 px-4 py-1.5 font-semibold text-nebula-navy transition hover:border-nebula-indigo/40 hover:bg-nebula-lavender/40">Kontak</a>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Buka menu navigasi"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-nebula-navy/15 bg-white/80 text-nebula-navy transition hover:bg-nebula-lavender/50 md:hidden"
+      >
+        <svg id="icon-menu-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="icon-menu-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-menu" class="hidden border-t border-nebula-navy/10 bg-white/95 backdrop-blur-md md:hidden">
+      <nav class="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-sm font-medium text-nebula-navy sm:px-6" aria-label="Navigasi mobile">
+        <a href="#works" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-nebula-lavender/60">Works</a>
+        <a href="#portofolio" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-nebula-lavender/60">Portofolio</a>
+        <a href="#study-log" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-nebula-lavender/60">Study Log</a>
+        <a href="#roadmap" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-nebula-lavender/60">Roadmap</a>
+        <a href="#kontak" class="mobile-nav-link mt-1 rounded-xl bg-nebula-navy px-3 py-2.5 text-center font-semibold text-white transition hover:bg-nebula-indigo">Kontak</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20 lg:pt-24">
+      <!-- Subtle orbital decoration -->
+      <svg
+        class="pointer-events-none absolute -right-24 top-4 hidden h-[340px] w-[340px] text-nebula-indigo/15 lg:block"
+        viewBox="0 0 360 360"
+        fill="none"
+        aria-hidden="true"
+      >
+        <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(-24 180 180)" stroke="currentColor" stroke-width="1.2" />
+        <ellipse cx="180" cy="180" rx="115" ry="115" stroke="currentColor" stroke-width="1" stroke-dasharray="4 8" />
+        <circle cx="318" cy="118" r="4" fill="#6366F1" fill-opacity="0.35" />
+        <circle cx="74" cy="245" r="3" fill="#6366F1" fill-opacity="0.28" />
+      </svg>
+
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          <div class="lg:col-span-7">
+            <div class="inline-flex items-center gap-2 rounded-full border border-nebula-indigo/20 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-nebula-navy shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-nebula-indigo"></span>
+              Build-in-public · Web Dev &amp; UI/UX
+            </div>
+
+            <h1 class="mt-6 text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-nebula-navy sm:text-5xl lg:text-[3.5rem]">
+              Belajar bikin web yang rapi, pelan-pelan jadi <span class="text-nebula-indigo">digital studio.</span>
+            </h1>
+
+            <p class="mt-5 max-w-xl text-base leading-relaxed text-nebula-muted sm:text-lg">
+              Halo, selamat datang di <strong>Orbitex Studio</strong>. Ruang dokumentasi santai buat
+              nyatet proses belajar HTML, CSS, JavaScript, dan eksplorasi UI/UX — dari proyek latihan
+              kecil sampai target siap jalan bareng klien pas semester 6 nanti.
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center gap-3">
+              <!-- GANTI LINK PORTOFOLIO -->
+              <a
+                href="https://muhamadrafly1207-cmd.github.io/portofolio/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-2xl bg-nebula-indigo px-6 py-3.5 text-sm font-semibold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-nebula-indigoDark hover:shadow-lift"
+              >
+                <span>Buka Web Portofolio</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
+
+              <a
+                href="#works"
+                class="inline-flex items-center gap-2 rounded-2xl border border-nebula-navy/15 bg-white/85 px-6 py-3.5 text-sm font-semibold text-nebula-navy transition hover:border-nebula-indigo/40 hover:bg-nebula-lavender/40"
+              >
+                Lihat 4 Eksplorasi Web
+              </a>
+            </div>
+          </div>
+
+          <!-- Compact Hero Status Card (Browser-style lab note) -->
+          <div class="lg:col-span-5">
+            <div class="animate-soft-float rounded-3xl border border-nebula-navy/10 bg-white/85 p-2 shadow-soft backdrop-blur-sm">
+              <div class="rounded-2xl border border-nebula-navy/10 nebula-card-bg p-5 sm:p-6">
+                <div class="flex items-center justify-between border-b border-nebula-navy/10 pb-3.5">
+                  <div class="flex items-center gap-1.5" aria-hidden="true">
+                    <span class="h-2.5 w-2.5 rounded-full bg-rose-300"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-amber-300"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-emerald-300"></span>
+                  </div>
+                  <span class="rounded-full bg-white/80 px-2.5 py-0.5 font-mono text-[11px] text-nebula-muted ring-1 ring-nebula-navy/10">
+                    orbitex.status
+                  </span>
+                </div>
+
+                <div class="mt-5 space-y-4">
+                  <div>
+                    <p class="font-mono text-[11px] uppercase tracking-wider text-nebula-indigo">Current Phase</p>
+                    <p class="mt-1 text-lg font-bold text-nebula-navy">Web Dev &amp; UI/UX Practice</p>
+                    <p class="mt-1 text-sm leading-relaxed text-nebula-muted">
+                      Fokus ngelatih layout responsif, visual hierarchy, dan interaksi JS yang ringan tanpa framework berat dulu.
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div class="rounded-xl border border-nebula-navy/10 bg-white/80 p-3">
+                      <p class="font-mono text-[11px] text-nebula-muted">Web Shipped</p>
+                      <p class="mt-0.5 text-xl font-extrabold text-nebula-navy">4 <span class="text-xs font-medium text-nebula-muted">konsep</span></p>
+                    </div>
+                    <div class="rounded-xl border border-nebula-navy/10 bg-white/80 p-3">
+                      <p class="font-mono text-[11px] text-nebula-muted">Target Studio</p>
+                      <p class="mt-0.5 text-xl font-extrabold text-nebula-indigo">Sem 6</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid Works Showcase -->
+    <section id="works" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p class="font-mono text-xs font-medium uppercase tracking-widest text-nebula-indigo">Selected Works</p>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-[-0.02em] text-nebula-navy sm:text-4xl">
+              Eksplorasi Web &amp; UI Practice
+            </h2>
+          </div>
+          <p class="max-w-sm text-sm text-nebula-muted">
+            Klik screenshot mana saja buat lihat versi ukuran penuh. Semua dibuat pas lagi ngulik layout &amp; komponen dasar.
+          </p>
+        </div>
+
+        <!-- Bento Grid: 4 Web Projects + 1 Dedicated Web Portofolio Card -->
+        <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12">
+
+          <!-- 1. Toko Pak Edi -->
+          <article class="project-card flex flex-col rounded-3xl border border-nebula-navy/10 bg-white/90 p-4 shadow-soft lg:col-span-4">
+            <button
+              type="button"
+              data-lightbox-index="0"
+              aria-label="Perbesar screenshot Toko Pak Edi"
+              class="browser-frame group relative block w-full overflow-hidden rounded-2xl border border-nebula-navy/10 bg-nebula-lavender/30 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-nebula-indigo"
+            >
+              <div class="flex items-center gap-2 border-b border-nebula-navy/10 bg-white/90 px-3 py-2">
+                <div class="flex items-center gap-1" aria-hidden="true">
+                  <span class="h-2 w-2 rounded-full bg-rose-300"></span>
+                  <span class="h-2 w-2 rounded-full bg-amber-300"></span>
+                  <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
+                </div>
+                <span class="truncate rounded-md bg-nebula-sky/60 px-2 py-0.5 font-mono text-[10px] text-nebula-muted">
+                  tokopakedi.ui
+                </span>
+              </div>
+              <div class="relative aspect-[4/5] w-full overflow-hidden bg-nebula-lavender/20">
+                <img
+                  src="Tokopakedi.jpeg"
+                  alt="Screenshot UI Toko Pak Edi — E-Commerce UI Practice"
+                  class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  loading="lazy"
+                />
+                <span class="project-zoom-hint pointer-events-none absolute bottom-3 right-3 translate-y-1 rounded-full bg-nebula-navy/85 px-3 py-1 text-[11px] font-semibold text-white opacity-0 backdrop-blur-sm transition-all duration-200">
+                  Zoom ↗
+                </span>
+              </div>
+            </button>
+
+            <div class="mt-4 flex flex-1 flex-col px-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-nebula-navy">Toko Pak Edi</h3>
+                <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">E-Commerce UI</span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-nebula-muted">
+                Latihan katalog toko online bernuansa santai: banner promo, filter kategori, search bar, dan kartu produk unik.
+              </p>
+              <div class="mt-auto pt-4">
+                <a
+                  href="https://muhamadrafly1207-cmd.github.io/Tokopakedi/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-nebula-navy px-4 py-2 text-xs font-semibold text-white transition hover:bg-nebula-indigo"
+                >
+                  <span>Kunjungi Web Toko Pak Edi</span>
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7M8 7h9v9" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. FesnuK -->
+          <article class="project-card flex flex-col rounded-3xl border border-nebula-navy/10 bg-white/90 p-4 shadow-soft lg:col-span-4">
+            <button
+              type="button"
+              data-lightbox-index="1"
+              aria-label="Perbesar screenshot FesnuK"
+              class="browser-frame group relative block w-full overflow-hidden rounded-2xl border border-nebula-navy/10 bg-nebula-sky/30 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-nebula-indigo"
+            >
+              <div class="flex items-center gap-2 border-b border-nebula-navy/10 bg-white/90 px-3 py-2">
+                <div class="flex items-center gap-1" aria-hidden="true">
+                  <span class="h-2 w-2 rounded-full bg-rose-300"></span>
+                  <span class="h-2 w-2 rounded-full bg-amber-300"></span>
+                  <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
+                </div>
+                <span class="truncate rounded-md bg-nebula-sky/60 px-2 py-0.5 font-mono text-[10px] text-nebula-muted">
+                  fesnuk.social
+                </span>
+              </div>
+              <div class="relative aspect-[4/5] w-full overflow-hidden bg-nebula-sky/20">
+                <img
+                  src="FesnuK.jpeg"
+                  alt="Screenshot UI FesnuK — Social Platform UI Study"
+                  class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  loading="lazy"
+                />
+                <span class="project-zoom-hint pointer-events-none absolute bottom-3 right-3 translate-y-1 rounded-full bg-nebula-navy/85 px-3 py-1 text-[11px] font-semibold text-white opacity-0 backdrop-blur-sm transition-all duration-200">
+                  Zoom ↗
+                </span>
+              </div>
+            </button>
+
+            <div class="mt-4 flex flex-1 flex-col px-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-nebula-navy">FesnuK</h3>
+                <span class="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700">Social UI</span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-nebula-muted">
+                Studi tampilan platform sosial lengkap dari feed postingan, status composer, navigasi sidebar, sampai form login.
+              </p>
+            </div>
+          </article>
+
+          <!-- 3. ValzzCoffeShop -->
+          <article class="project-card flex flex-col rounded-3xl border border-nebula-navy/10 bg-white/90 p-4 shadow-soft lg:col-span-4">
+            <button
+              type="button"
+              data-lightbox-index="2"
+              aria-label="Perbesar screenshot ValzzCoffeShop"
+              class="browser-frame group relative block w-full overflow-hidden rounded-2xl border border-nebula-navy/10 bg-nebula-lavender/30 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-nebula-indigo"
+            >
+              <div class="flex items-center gap-2 border-b border-nebula-navy/10 bg-white/90 px-3 py-2">
+                <div class="flex items-center gap-1" aria-hidden="true">
+                  <span class="h-2 w-2 rounded-full bg-rose-300"></span>
+                  <span class="h-2 w-2 rounded-full bg-amber-300"></span>
+                  <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
+                </div>
+                <span class="truncate rounded-md bg-nebula-sky/60 px-2 py-0.5 font-mono text-[10px] text-nebula-muted">
+                  valzzcoffeshop.app
+                </span>
+              </div>
+              <div class="relative aspect-[4/5] w-full overflow-hidden bg-nebula-lavender/20">
+                <img
+                  src="ValzzCoffeShop.jpeg"
+                  alt="Screenshot UI ValzzCoffeShop — Cafe Ordering UI"
+                  class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  loading="lazy"
+                />
+                <span class="project-zoom-hint pointer-events-none absolute bottom-3 right-3 translate-y-1 rounded-full bg-nebula-navy/85 px-3 py-1 text-[11px] font-semibold text-white opacity-0 backdrop-blur-sm transition-all duration-200">
+                  Zoom ↗
+                </span>
+              </div>
+            </button>
+
+            <div class="mt-4 flex flex-1 flex-col px-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-nebula-navy">ValzzCoffeShop</h3>
+                <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">Ordering UI</span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-nebula-muted">
+                Interface pemesanan cafe dengan katalog kopi &amp; pastry, tombol tambah/kurang item, dan panel ringkasan pesanan.
+              </p>
+            </div>
+          </article>
+
+          <!-- 4. RapszzTore (wide bento feature card) -->
+          <article class="project-card grid gap-5 rounded-3xl border border-nebula-navy/10 bg-white/90 p-4 shadow-soft sm:grid-cols-12 sm:items-center md:col-span-2 lg:col-span-7 lg:p-5">
+            <button
+              type="button"
+              data-lightbox-index="3"
+              aria-label="Perbesar screenshot RapszzTore"
+              class="browser-frame group relative block w-full overflow-hidden rounded-2xl border border-nebula-navy/10 bg-nebula-sky/30 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-nebula-indigo sm:col-span-6"
+            >
+              <div class="flex items-center gap-2 border-b border-nebula-navy/10 bg-white/90 px-3 py-2">
+                <div class="flex items-center gap-1" aria-hidden="true">
+                  <span class="h-2 w-2 rounded-full bg-rose-300"></span>
+                  <span class="h-2 w-2 rounded-full bg-amber-300"></span>
+                  <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
+                </div>
+                <span class="truncate rounded-md bg-nebula-sky/60 px-2 py-0.5 font-mono text-[10px] text-nebula-muted">
+                  rapzzstore.id
+                </span>
+              </div>
+              <div class="relative aspect-[4/5] w-full overflow-hidden bg-nebula-sky/20">
+                <img
+                  src="RapzzStrore.jpeg"
+                  alt="Screenshot UI RapszzTore — Game Top-Up UI"
+                  class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  loading="lazy"
+                />
+                <span class="project-zoom-hint pointer-events-none absolute bottom-3 right-3 translate-y-1 rounded-full bg-nebula-navy/85 px-3 py-1 text-[11px] font-semibold text-white opacity-0 backdrop-blur-sm transition-all duration-200">
+                  Zoom ↗
+                </span>
+              </div>
+            </button>
+
+            <div class="flex flex-col justify-center px-1 sm:col-span-6 sm:px-2">
+              <span class="w-fit rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-nebula-indigo">
+                Game Top-Up UI
+              </span>
+              <h3 class="mt-3 text-2xl font-extrabold tracking-[-0.02em] text-nebula-navy">RapszzTore</h3>
+              <p class="mt-2 text-sm leading-relaxed text-nebula-muted">
+                Konsep web top-up game dengan banner promo mencolok, kolom pencarian cepat, dan grid kartu game populer (MLBB, Free Fire, PUBG Mobile, Honor of Kings).
+              </p>
+
+              <div class="mt-5 flex flex-wrap gap-2">
+                <span class="rounded-lg border border-nebula-navy/10 bg-nebula-sky/40 px-2.5 py-1 font-mono text-[11px] text-nebula-navy">Layout Grid</span>
+                <span class="rounded-lg border border-nebula-navy/10 bg-nebula-lavender/50 px-2.5 py-1 font-mono text-[11px] text-nebula-navy">Color System</span>
+              </div>
+
+              <button
+                type="button"
+                data-lightbox-index="3"
+                class="mt-6 inline-flex w-fit items-center gap-2 text-sm font-semibold text-nebula-indigo transition hover:text-nebula-navy"
+              >
+                <span>Lihat detail ukuran besar</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- 5. Special Bento Card: Web Portofolio -->
+          <article
+            id="portofolio"
+            class="nebula-card-bg flex scroll-mt-24 flex-col justify-between rounded-3xl border border-nebula-indigo/25 p-6 shadow-soft md:col-span-2 lg:col-span-5 lg:p-7"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 font-mono text-[11px] font-medium text-nebula-indigo ring-1 ring-nebula-indigo/20">
+                  <span class="h-1.5 w-1.5 rounded-full bg-nebula-indigo"></span>
+                  Main Showcase
+                </span>
+                <span class="font-mono text-[11px] text-nebula-muted">external link</span>
+              </div>
+
+              <h3 class="mt-5 text-2xl font-extrabold tracking-[-0.02em] text-nebula-navy">
+                Web Portofolio
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-nebula-muted">
+                Mau lihat kumpulan karya yang lebih lengkap, profil belajar, dan eksperimen terbaru? Semua dirangkum rapi di halaman portofolio utama.
+              </p>
+
+              <!-- Mini Browser Window preview card -->
+              <div class="mt-6 rounded-2xl border border-nebula-navy/10 bg-white/85 p-3 shadow-sm">
+                <div class="flex items-center gap-2 border-b border-nebula-navy/10 pb-2">
+                  <div class="flex items-center gap-1" aria-hidden="true">
+                    <span class="h-2 w-2 rounded-full bg-rose-300"></span>
+                    <span class="h-2 w-2 rounded-full bg-amber-300"></span>
+                    <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
+                  </div>
+                  <span class="truncate rounded bg-nebula-lavender/60 px-2 py-0.5 font-mono text-[10px] text-nebula-navy">
+                    muhamadrafly1207-cmd.github.io/portofolio
+                  </span>
+                </div>
+                <div class="mt-3 flex items-center justify-between gap-3">
+                  <div class="space-y-1.5 flex-1">
+                    <div class="h-2.5 w-2/3 rounded-full bg-nebula-navy/15"></div>
+                    <div class="h-2 w-full rounded-full bg-nebula-lavender"></div>
+                    <div class="h-2 w-5/6 rounded-full bg-nebula-sky"></div>
+                  </div>
+                  <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-nebula-indigo/10 text-nebula-indigo">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M3.6 9h16.8M3.6 15h16.8" />
+                      <path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <!-- GANTI LINK PORTOFOLIO -->
+              <a
+                href="https://muhamadrafly1207-cmd.github.io/portofolio/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-nebula-navy px-5 py-3 text-sm font-semibold text-white transition hover:bg-nebula-indigo"
+              >
+                <span>Kunjungi Web Portofolio</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDY LOG Section -->
+    <section id="study-log" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p class="font-mono text-xs font-medium uppercase tracking-widest text-nebula-indigo">Build-in-Public Notes</p>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-[-0.02em] text-nebula-navy sm:text-4xl">
+              STUDY LOG
+            </h2>
+          </div>
+          <p class="max-w-sm text-sm text-nebula-muted">
+            Catatan kecil tentang apa yang lagi dikulik, error yang baru beres, dan insight UI/UX dari tiap latihan.
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+          <article class="rounded-3xl border border-nebula-navy/10 bg-white/85 p-6 shadow-soft transition hover:-translate-y-0.5 hover:border-nebula-indigo/30">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-mono font-medium text-nebula-indigo">LOG #01</span>
+              <span class="rounded-full bg-nebula-lavender px-2.5 py-0.5 font-medium text-nebula-navy">UI/UX</span>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-nebula-navy">
+              Bento Grid &amp; Konsistensi Rasio
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-nebula-muted">
+              Belajar kalau screenshot portrait bakal kelihatan jauh lebih enak dilihat di dalam bingkai browser window dengan rasio yang pas — nggak gepeng dan hierarchy tetap rapi.
+            </p>
+            <p class="mt-4 border-t border-nebula-navy/10 pt-3 font-mono text-[11px] text-nebula-muted">
+              Takeaway: whitespace itu bagian dari desain.
+            </p>
+          </article>
+
+          <article class="rounded-3xl border border-nebula-navy/10 bg-white/85 p-6 shadow-soft transition hover:-translate-y-0.5 hover:border-nebula-indigo/30">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-mono font-medium text-nebula-indigo">LOG #02</span>
+              <span class="rounded-full bg-nebula-sky px-2.5 py-0.5 font-medium text-nebula-navy">Frontend</span>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-nebula-navy">
+              Tailwind Responsif Tanpa Ribet
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-nebula-muted">
+              Mulai terbiasa mikir mobile-first pakai CSS Grid dan Flexbox di Tailwind. Nyusun ulang komponen dari 1 kolom di HP ke Bento 12 kolom di desktop jadi jauh lebih cepat.
+            </p>
+            <p class="mt-4 border-t border-nebula-navy/10 pt-3 font-mono text-[11px] text-nebula-muted">
+              Takeaway: cek tampilan mobile sebelum selesai.
+            </p>
+          </article>
+
+          <article class="rounded-3xl border border-nebula-navy/10 bg-white/85 p-6 shadow-soft transition hover:-translate-y-0.5 hover:border-nebula-indigo/30">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-mono font-medium text-nebula-indigo">LOG #03</span>
+              <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 font-medium text-nebula-indigo">JavaScript</span>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-nebula-navy">
+              Interaksi Ringan Pakai Vanilla JS
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-nebula-muted">
+              Ngulik manipulasi DOM buat menu mobile, efek scroll navbar, sama lightbox screenshot lengkap dengan navigasi keyboard (<span class="font-mono text-xs">Esc</span>, panah kiri/kanan).
+            </p>
+            <p class="mt-4 border-t border-nebula-navy/10 pt-3 font-mono text-[11px] text-nebula-muted">
+              Takeaway: paham dasar bikin lebih pede belajar framework.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap Section -->
+    <section id="roadmap" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="rounded-[2rem] border border-nebula-navy/10 nebula-card-bg p-6 shadow-soft sm:p-10">
+          <div class="max-w-2xl">
+            <p class="font-mono text-xs font-medium uppercase tracking-widest text-nebula-indigo">The Journey</p>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-[-0.02em] text-nebula-navy sm:text-4xl">
+              Roadmap menuju digital studio
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-nebula-muted sm:text-base">
+              Nggak buru-buru, yang penting konsisten. Ini gambaran singkat jalur belajar Orbitex Studio sampai target buka studio kecil pas semester 6.
+            </p>
+          </div>
+
+          <div class="mt-10 grid gap-5 md:grid-cols-3">
+            <!-- Step 1 -->
+            <div class="rounded-2xl border border-nebula-indigo/25 bg-white/90 p-6">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-semibold text-nebula-indigo">PHASE 01</span>
+                <span class="rounded-full bg-nebula-indigo px-2.5 py-0.5 text-[11px] font-semibold text-white">Now</span>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-nebula-navy">Fondasi Web &amp; UI/UX</h3>
+              <p class="mt-2 text-sm leading-relaxed text-nebula-muted">
+                Perkuat HTML semantik, Tailwind CSS, JavaScript dasar, dan peka sama tipografi serta layout bersih lewat proyek latihan nyata.
+              </p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="rounded-2xl border border-nebula-navy/10 bg-white/80 p-6">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-semibold text-nebula-muted">PHASE 02</span>
+                <span class="rounded-full bg-nebula-sky px-2.5 py-0.5 text-[11px] font-semibold text-nebula-navy">Next</span>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-nebula-navy">Interactive &amp; Eksplorasi Baru</h3>
+              <p class="mt-2 text-sm leading-relaxed text-nebula-muted">
+                Naik level ke web app yang lebih dinamis, workflow Git yang rapi, dan mulai eksplorasi game development Roblox sebagai rencana tahap berikutnya.
+              </p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="rounded-2xl border border-nebula-navy/10 bg-white/80 p-6">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-semibold text-nebula-muted">PHASE 03</span>
+                <span class="rounded-full bg-nebula-lavender px-2.5 py-0.5 text-[11px] font-semibold text-nebula-navy">Semester 6</span>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-nebula-navy">Orbitex Digital Studio</h3>
+              <p class="mt-2 text-sm leading-relaxed text-nebula-muted">
+                Mulai terima proyek website, landing page, dan UI design secara profesional dengan proses kerja yang jelas dan portofolio yang matang.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="kontak" class="pb-20 pt-10 sm:pb-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col items-start justify-between gap-6 rounded-3xl border border-nebula-navy/10 bg-nebula-navy px-6 py-10 text-white shadow-soft sm:px-10 md:flex-row md:items-center">
+          <div class="max-w-xl">
+            <p class="font-mono text-xs uppercase tracking-widest text-nebula-sky">Say Hi / Collab</p>
+            <h2 class="mt-2 text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
+              Mau ngobrol soal web dev, UI/UX, atau tuker feedback?
+            </h2>
+            <p class="mt-2.5 text-sm leading-relaxed text-indigo-100/90">
+              Paling aktif share progres dan update kecil di Instagram. Mampir aja, santai banget kok.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a
+              href="https://instagram.com/orbitex.studio"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-2xl bg-nebula-indigo px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-400"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
+              <span>@orbitex.studio</span>
+            </a>
+            <a
+              href="#works"
+              class="inline-flex items-center rounded-2xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+            >
+              Balik ke Works
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-nebula-navy/10 bg-white/75 py-8 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-nebula-muted sm:flex-row sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <span class="text-base font-extrabold tracking-[-0.04em] text-nebula-navy">
+          orbitex<span class="text-nebula-indigo">.</span>
+        </span>
+        <span class="text-nebula-navy/25">|</span>
+        <span>Orbitex Studio · Build-in-Public</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-5 font-medium">
+        <!-- GANTI LINK PORTOFOLIO -->
+        <a
+          href="https://muhamadrafly1207-cmd.github.io/portofolio/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-nebula-navy transition hover:text-nebula-indigo"
+        >
+          Web Portofolio ↗
+        </a>
+        <a
+          href="https://instagram.com/orbitex.studio"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="transition hover:text-nebula-indigo"
+        >
+          @orbitex.studio
+        </a>
+      </div>
+
+      <p class="text-xs">
+        &copy; <span id="year">2026</span> Orbitex Studio. Built while learning.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div
+    id="lightbox"
+    class="lightbox-backdrop fixed inset-0 z-50 flex items-center justify-center bg-nebula-navy/75 p-4 backdrop-blur-sm sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+    aria-hidden="true"
+  >
+    <div class="lightbox-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/30 bg-white shadow-2xl">
+      <!-- Lightbox Browser Bar -->
+      <div class="flex items-center justify-between gap-3 border-b border-nebula-navy/10 bg-white px-4 py-3 sm:px-5">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <div class="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
+            <span class="h-2.5 w-2.5 rounded-full bg-rose-300"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-300"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-300"></span>
+          </div>
+          <span id="lightbox-url" class="truncate rounded-md bg-nebula-lavender/60 px-2.5 py-0.5 font-mono text-xs text-nebula-navy">
+            orbitex.studio
+          </span>
+          <span id="lightbox-counter" class="hidden font-mono text-xs text-nebula-muted sm:inline">
+            1 / 4
+          </span>
+        </div>
+
+        <button
+          id="lightbox-close"
+          type="button"
+          aria-label="Tutup pratinjau"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-nebula-navy/15 text-nebula-navy transition hover:bg-nebula-lavender/60"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Lightbox Image Area -->
+      <div class="relative flex min-h-0 flex-1 items-center justify-center overflow-auto bg-nebula-lavender/25 p-3 sm:p-5">
+        <img
+          id="lightbox-img"
+          src=""
+          alt=""
+          class="max-h-[68vh] w-auto rounded-2xl object-contain shadow-soft"
+        />
+
+        <!-- Prev / Next buttons -->
+        <button
+          id="lightbox-prev"
+          type="button"
+          aria-label="Proyek sebelumnya"
+          class="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-nebula-navy/15 bg-white/90 text-nebula-navy shadow-sm transition hover:bg-nebula-indigo hover:text-white"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          id="lightbox-next"
+          type="button"
+          aria-label="Proyek berikutnya"
+          class="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-nebula-navy/15 bg-white/90 text-nebula-navy shadow-sm transition hover:bg-nebula-indigo hover:text-white"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Lightbox Caption -->
+      <div class="border-t border-nebula-navy/10 bg-white px-5 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 id="lightbox-title" class="text-base font-bold text-nebula-navy"></h3>
+              <span id="lightbox-tag" class="rounded-full bg-nebula-sky px-2.5 py-0.5 text-[11px] font-semibold text-nebula-navy"></span>
+            </div>
+            <p id="lightbox-desc" class="mt-1 text-sm text-nebula-muted"></p>
+          </div>
+          <a
+            id="lightbox-live-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden shrink-0 items-center gap-1.5 rounded-xl bg-nebula-indigo px-4 py-2 text-xs font-semibold text-white transition hover:bg-nebula-indigoDark"
+          >
+            <span>Kunjungi Web</span>
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
